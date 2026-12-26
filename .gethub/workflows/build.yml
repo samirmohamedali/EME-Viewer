@@ -1,0 +1,35 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Download pdf.js
+        run: |
+          for f in pdf.min.js pdf.worker.min.js; do
+            curl -fsSL -o app/src/main/assets/$f https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/$f
+          done
+      - name: Download DWG engine
+        run: |
+          cd "$RUNNER_TEMP" && npm pack @mlightcad/libredwg-web@0.9.12 && tar xzf mlightcad-libredwg-web-*.tgz
+          D="$GITHUB_WORKSPACE/app/src/main/assets/libredwg"
+          mkdir -p "$D/dist" "$D/wasm"
+          cp package/dist/libredwg-web.js "$D/dist/"
+          cp package/wasm/libredwg-web.js package/wasm/libredwg-web.wasm "$D/wasm/"
+      - name: Download 3D engine
+        run: |
+          cd "$RUNNER_TEMP" && mkdir o t && npm pack occt-import-js@0.0.23 three@0.187.0
+          tar xzf occt-import-js-0.0.23.tgz -C o && tar xzf three-0.187.0.tgz -C t
+          A="$GITHUB_WORKSPACE/app/src/main/assets"; mkdir -p "$A/occt" "$A/three"
+          cp o/package/dist/occt-import-js.js o/package/dist/occt-import-js.wasm "$A/occt/"
+          cp t/package/build/three.module.js t/package/build/three.core.js "$A/three/"
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drawing-viewer-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
