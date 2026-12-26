@@ -1,0 +1,60 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="EME Viewer" android:theme="@android:style/Theme.Material.NoActionBar">
+    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+        android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="application/pdf"/>
+        <data android:mimeType="application/acad"/>
+        <data android:mimeType="application/x-acad"/>
+        <data android:mimeType="application/autocad_dwg"/>
+        <data android:mimeType="image/vnd.dwg"/>
+        <data android:mimeType="image/x-dwg"/>
+        <data android:mimeType="application/dwg"/>
+        <data android:mimeType="application/x-dwg"/>
+        <data android:mimeType="application/dxf"/>
+        <data android:mimeType="image/vnd.dxf"/>
+        <data android:mimeType="application/x-dxf"/>
+        <data android:mimeType="application/step"/>
+        <data android:mimeType="application/STEP"/>
+        <data android:mimeType="model/step"/>
+        <data android:mimeType="application/x-step"/>
+        <data android:mimeType="application/p21"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="content"/>
+        <data android:scheme="file"/>
+        <data android:host="*"/>
+        <data android:mimeType="*/*"/>
+        <data android:pathPattern=".*\\.[dD][wW][gG]"/>
+        <data android:pathPattern=".*\\..*\\.[dD][wW][gG]"/>
+        <data android:pathPattern=".*\\..*\\..*\\.[dD][wW][gG]"/>
+        <data android:pathPattern=".*\\.[dD][xX][fF]"/>
+        <data android:pathPattern=".*\\..*\\.[dD][xX][fF]"/>
+        <data android:pathPattern=".*\\..*\\..*\\.[dD][xX][fF]"/>
+        <data android:pathPattern=".*\\.[sS][tT][eE][pP]"/>
+        <data android:pathPattern=".*\\..*\\.[sS][tT][eE][pP]"/>
+        <data android:pathPattern=".*\\..*\\..*\\.[sS][tT][eE][pP]"/>
+        <data android:pathPattern=".*\\.[sS][tT][pP]"/>
+        <data android:pathPattern=".*\\..*\\.[sS][tT][pP]"/>
+        <data android:pathPattern=".*\\..*\\..*\\.[sS][tT][pP]"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="content"/>
+        <data android:scheme="file"/>
+        <data android:mimeType="application/octet-stream"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
