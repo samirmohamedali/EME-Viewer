@@ -4,6 +4,9 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Base64;
+import java.io.File;
+import java.io.FileOutputStream;
 import android.database.Cursor;
 import android.provider.OpenableColumns;
 import org.json.JSONObject;
@@ -46,6 +49,24 @@ public class MainActivity extends Activity {
         send.setType("text/plain");
         send.putExtra(Intent.EXTRA_TEXT, text);
         startActivity(Intent.createChooser(send, "EME Viewer"));
+      }
+      @JavascriptInterface public void shareImage(final String b64, String name) {
+        try {
+          File dir = new File(getCacheDir(), "share");
+          dir.mkdirs();
+          File[] old = dir.listFiles();
+          if (old != null) for (File o : old) o.delete();
+          final File f = new File(dir, "EME-" + System.currentTimeMillis() + ".png");
+          try (FileOutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(b64, Base64.DEFAULT)); }
+          runOnUiThread(new Runnable() { public void run() {
+            Intent s = new Intent(Intent.ACTION_SEND);
+            s.setType("image/png");
+            s.putExtra(Intent.EXTRA_STREAM, Uri.parse("content://com.drawings.viewer.share/" + f.getName()));
+            s.putExtra(Intent.EXTRA_TEXT, "إنشاء مودرن إنجينيرنج (EME)\nhttps://eme-enshaa.com/");
+            s.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(s, "مشاركة"));
+          } });
+        } catch (Exception e) { }
       }
     }, "Android");
     web.setWebViewClient(new WebViewClient() {
