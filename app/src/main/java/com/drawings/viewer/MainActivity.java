@@ -2,15 +2,22 @@ package com.drawings.viewer;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
 import android.util.Base64;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
-import android.database.Cursor;
-import android.provider.OpenableColumns;
-import org.json.JSONObject;
-import android.webkit.*;
 import java.io.InputStream;
 
 public class MainActivity extends Activity {
@@ -22,12 +29,19 @@ public class MainActivity extends Activity {
   private int count;
 
   private void openInTab() {
-    String name = "ملف";
+    String name = "file";
     try (Cursor c = getContentResolver().query(opened, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
       if (c != null && c.moveToFirst()) name = c.getString(0);
     } catch (Exception e) { }
     web.evaluateJavascript("fetch('open.pdf?n=" + (++count) + "').then(r=>r.arrayBuffer()).then(b=>load(b,"
       + JSONObject.quote(name) + "))", null);
+  }
+
+  @Override public void onBackPressed() {
+    if (web == null) { super.onBackPressed(); return; }
+    web.evaluateJavascript("(window.appBack?appBack():false)", new ValueCallback<String>() {
+      @Override public void onReceiveValue(String v) { if (!"true".equals(v)) finish(); }
+    });
   }
 
   @Override protected void onNewIntent(Intent intent) {
@@ -41,8 +55,9 @@ public class MainActivity extends Activity {
     super.onCreate(state);
     opened = getIntent().getData();
     web = new WebView(this);
-    web.getSettings().setJavaScriptEnabled(true);
-    web.getSettings().setDomStorageEnabled(true);
+    WebSettings ws = web.getSettings();
+    ws.setJavaScriptEnabled(true);
+    ws.setDomStorageEnabled(true);
     web.addJavascriptInterface(new Object() {
       @JavascriptInterface public void share(String text) {
         Intent send = new Intent(Intent.ACTION_SEND);
@@ -50,7 +65,10 @@ public class MainActivity extends Activity {
         send.putExtra(Intent.EXTRA_TEXT, text);
         startActivity(Intent.createChooser(send, "EME Viewer"));
       }
-      @JavascriptInterface public void shareImage(final String b64, String name) {
+      @JavascriptInterface public void exitApp() {
+        runOnUiThread(new Runnable() { public void run() { finishAndRemoveTask(); } });
+      }
+      @JavascriptInterface public void shareImage(final String b64, String name, final String text) {
         try {
           File dir = new File(getCacheDir(), "share");
           dir.mkdirs();
@@ -62,9 +80,9 @@ public class MainActivity extends Activity {
             Intent s = new Intent(Intent.ACTION_SEND);
             s.setType("image/png");
             s.putExtra(Intent.EXTRA_STREAM, Uri.parse("content://com.drawings.viewer.share/" + f.getName()));
-            s.putExtra(Intent.EXTRA_TEXT, "إنشاء مودرن إنجينيرنج (EME)\nhttps://eme-enshaa.com/");
+            s.putExtra(Intent.EXTRA_TEXT, text);
             s.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivity(Intent.createChooser(s, "مشاركة"));
+            startActivity(Intent.createChooser(s, "Share"));
           } });
         } catch (Exception e) { }
       }
@@ -74,15 +92,17 @@ public class MainActivity extends Activity {
         String url = req.getUrl().toString();
         if (!url.startsWith(BASE)) return null;
         String name = url.substring(BASE.length());
+        int q = name.indexOf('?');
+        String path = q >= 0 ? name.substring(0, q) : name;
         try {
-          if (name.startsWith("open.pdf") && opened != null) {
+          if (path.equals("open.pdf") && opened != null) {
             InputStream in = getContentResolver().openInputStream(opened);
-            return new WebResourceResponse("application/pdf", null, in);
+            return new WebResourceResponse("application/octet-stream", null, in);
           }
-          String type = name.endsWith(".js") ? "text/javascript" : name.endsWith(".wasm") ? "application/wasm"
-              : name.endsWith(".jpg") || name.endsWith(".jpeg") ? "image/jpeg" : name.endsWith(".png") ? "image/png" : "text/html";
+          String type = path.endsWith(".js") ? "text/javascript" : path.endsWith(".wasm") ? "application/wasm"
+              : path.endsWith(".jpg") || path.endsWith(".jpeg") ? "image/jpeg" : path.endsWith(".png") ? "image/png" : "text/html";
           boolean text = type.startsWith("text/");
-          return new WebResourceResponse(type, text ? "UTF-8" : null, getAssets().open(name));
+          return new WebResourceResponse(type, text ? "UTF-8" : null, getAssets().open(path));
         } catch (Exception e) { return null; }
       }
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {

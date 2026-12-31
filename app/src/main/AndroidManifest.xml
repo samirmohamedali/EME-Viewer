@@ -26,6 +26,11 @@
         <data android:mimeType="model/step"/>
         <data android:mimeType="application/x-step"/>
         <data android:mimeType="application/p21"/>
+        <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+        <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
+        <data android:mimeType="application/vnd.ms-excel"/>
+        <data android:mimeType="text/csv"/>
+        <data android:mimeType="text/comma-separated-values"/>
       </intent-filter>
       <intent-filter>
         <action android:name="android.intent.action.VIEW"/>
@@ -47,6 +52,18 @@
         <data android:pathPattern=".*\\.[sS][tT][pP]"/>
         <data android:pathPattern=".*\\..*\\.[sS][tT][pP]"/>
         <data android:pathPattern=".*\\..*\\..*\\.[sS][tT][pP]"/>
+        <data android:pathPattern=".*\\.[dD][oO][cC][xX]"/>
+        <data android:pathPattern=".*\\..*\\.[dD][oO][cC][xX]"/>
+        <data android:pathPattern=".*\\..*\\..*\\.[dD][oO][cC][xX]"/>
+        <data android:pathPattern=".*\\.[xX][lL][sS][xX]"/>
+        <data android:pathPattern=".*\\..*\\.[xX][lL][sS][xX]"/>
+        <data android:pathPattern=".*\\..*\\..*\\.[xX][lL][sS][xX]"/>
+        <data android:pathPattern=".*\\.[xX][lL][sS]"/>
+        <data android:pathPattern=".*\\..*\\.[xX][lL][sS]"/>
+        <data android:pathPattern=".*\\..*\\..*\\.[xX][lL][sS]"/>
+        <data android:pathPattern=".*\\.[cC][sS][vV]"/>
+        <data android:pathPattern=".*\\..*\\.[cC][sS][vV]"/>
+        <data android:pathPattern=".*\\..*\\..*\\.[cC][sS][vV]"/>
       </intent-filter>
       <intent-filter>
         <action android:name="android.intent.action.VIEW"/>
